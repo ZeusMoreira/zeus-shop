@@ -1,0 +1,81 @@
+// Zeus Shop — ER Diagram
+// Paste this code at https://dbdiagram.io to visualize the diagram
+
+Table users {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  name        varchar(100) [not null]
+  email       varchar(150) [unique, not null]
+  password    varchar(255) [not null]
+  role        varchar(20)  [not null, note: 'CUSTOMER | SELLER | ADMIN']
+  is_active   boolean      [default: true]
+  created_at  timestamp    [default: `now()`]
+  updated_at  timestamp
+}
+
+Table addresses {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  user_id     uuid        [ref: > users.id, not null]
+  street      varchar(200) [not null]
+  number      varchar(20)  [not null]
+  complement  varchar(100)
+  city        varchar(100) [not null]
+  state       varchar(2)   [not null]
+  zip_code    varchar(10)  [not null]
+  is_default  boolean      [default: false]
+  created_at  timestamp    [default: `now()`]
+}
+
+Table categories {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  name        varchar(100) [unique, not null]
+  slug        varchar(100) [unique, not null]
+  created_at  timestamp    [default: `now()`]
+}
+
+Table products {
+  id           uuid         [pk, default: `gen_random_uuid()`]
+  seller_id    uuid         [ref: > users.id, not null]
+  category_id  uuid         [ref: > categories.id, not null]
+  name         varchar(200) [not null]
+  description  text
+  price        decimal(10,2) [not null]
+  stock        integer      [not null, default: 0]
+  status       varchar(20)  [not null, note: 'PENDING | ACTIVE | INACTIVE | REJECTED']
+  created_at   timestamp    [default: `now()`]
+  updated_at   timestamp
+}
+
+Table product_images {
+  id          uuid    [pk, default: `gen_random_uuid()`]
+  product_id  uuid    [ref: > products.id, not null]
+  url         varchar(500) [not null]
+  is_primary  boolean [default: false]
+  order       integer [default: 0]
+}
+
+Table orders {
+  id              uuid         [pk, default: `gen_random_uuid()`]
+  buyer_id        uuid         [ref: > users.id, not null]
+  address_id      uuid         [ref: > addresses.id, not null]
+  status          varchar(30)  [not null, note: 'PENDING | PAID | PROCESSING | SHIPPED | DELIVERED | CANCELLED']
+  total           decimal(10,2) [not null]
+  stripe_payment_intent_id varchar(100)
+  created_at      timestamp    [default: `now()`]
+  updated_at      timestamp
+}
+
+Table order_items {
+  id            uuid         [pk, default: `gen_random_uuid()`]
+  order_id      uuid         [ref: > orders.id, not null]
+  product_id    uuid         [ref: > products.id, not null]
+  quantity      integer      [not null]
+  unit_price    decimal(10,2) [not null, note: 'Preço no momento da compra']
+}
+
+Table order_status_history {
+  id          uuid        [pk, default: `gen_random_uuid()`]
+  order_id    uuid        [ref: > orders.id, not null]
+  status      varchar(30) [not null]
+  note        text
+  created_at  timestamp   [default: `now()`]
+}
