@@ -68,7 +68,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
-    const user = await this.usersService.findById(payload.sub);
+    const user = await this.usersService.findByIdWithToken(payload.sub);
 
     if (!user || !user.refreshToken) {
       throw new UnauthorizedException('Access denied');
