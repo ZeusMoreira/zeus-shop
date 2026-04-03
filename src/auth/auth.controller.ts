@@ -10,8 +10,6 @@ import {
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { RefreshDto } from './dto/refresh.dto';
-import { LogoutDto } from './dto/logout.dto';
 import { Response, Request } from 'express';
 
 @Controller('auth')
@@ -45,7 +43,6 @@ export class AuthController {
 
   @Post('refresh')
   async refresh(
-    @Body() body: RefreshDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -56,7 +53,7 @@ export class AuthController {
     }
 
     const { accessToken, refreshToken: newRefreshToken } =
-      await this.authService.refresh(body.userId, refreshToken);
+      await this.authService.refresh(refreshToken);
 
     res.cookie('refreshToken', newRefreshToken, {
       httpOnly: true,
@@ -70,11 +67,14 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(204)
-  async logout(
-    @Body() body: LogoutDto,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    await this.authService.logout(body.userId);
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const refreshToken = req.cookies?.refreshToken as string | undefined;
+
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token not found');
+    }
+
+    await this.authService.logout(refreshToken);
     res.clearCookie('refreshToken');
   }
 }

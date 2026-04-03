@@ -53,8 +53,22 @@ export class AuthService {
     };
   }
 
-  async refresh(userId: string, refreshToken: string) {
-    const user = await this.usersService.findById(userId);
+  async refresh(refreshToken: string) {
+    let payload: { sub: string; email: string };
+
+    try {
+      const decoded = this.jwtService.verify<{ sub: string; email: string }>(
+        refreshToken,
+        {
+          secret: process.env.JWT_REFRESH_SECRET,
+        },
+      );
+      payload = decoded;
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    const user = await this.usersService.findById(payload.sub);
 
     if (!user || !user.refreshToken) {
       throw new UnauthorizedException('Access denied');
@@ -66,12 +80,22 @@ export class AuthService {
       throw new UnauthorizedException('Access denied');
     }
 
-    const tokens = await this.generateTokens(user.id, user.email);
-    return tokens;
+    return this.generateTokens(user.id, user.email);
   }
 
-  async logout(userId: string) {
-    await this.usersService.updateRefreshToken(userId, null);
+  async logout(refreshToken: string) {
+    let payload: { sub: string };
+
+    try {
+      const decoded = this.jwtService.verify<{ sub: string }>(refreshToken, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+      payload = decoded;
+    } catch {
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+
+    await this.usersService.updateRefreshToken(payload.sub, null);
   }
 
   private async generateTokens(userId: string, email: string) {
