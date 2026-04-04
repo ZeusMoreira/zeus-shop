@@ -126,7 +126,7 @@ With the server running, access:
 - [x] Phase 1 — Environment setup
 - [x] Phase 2 — Authentication and authorization
 - [x] Phase 3 — Product catalog
-- [ ] Phase 4 — Cart and orders
+- [x] Phase 4 — Cart and orders
 - [ ] Phase 5 — Payment with Stripe
 - [ ] Phase 6 — Full test suite
 - [ ] Phase 7 — CI/CD
