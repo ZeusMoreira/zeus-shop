@@ -2,14 +2,12 @@ import {
   Controller,
   Get,
   Post,
-  Body,
   Param,
   ParseUUIDPipe,
   UseGuards,
   HttpCode,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { CreateOrderDto } from './dto/create-order.dto';
 import { JwtGuard } from '../auth/guards/jwt.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -24,11 +22,8 @@ export class OrdersController {
   @Post()
   @HttpCode(201)
   @Roles(Role.CUSTOMER, Role.ADMIN)
-  create(
-    @CurrentUser() user: { id: string; role: Role },
-    @Body() dto: CreateOrderDto,
-  ) {
-    return this.ordersService.create(user.id, dto);
+  create(@CurrentUser() user: { id: string; role: Role }) {
+    return this.ordersService.create(user.id);
   }
 
   @Get()

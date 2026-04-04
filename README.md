@@ -123,10 +123,10 @@ With the server running, access:
 ## Roadmap
 
 - [x] Phase 0 — Planning and documentation
-- [ ] Phase 1 — Environment setup
-- [ ] Phase 2 — Authentication and authorization
-- [ ] Phase 3 — Product catalog
-- [ ] Phase 4 — Cart and orders
+- [x] Phase 1 — Environment setup
+- [x] Phase 2 — Authentication and authorization
+- [x] Phase 3 — Product catalog
+- [x] Phase 4 — Cart and orders
 - [ ] Phase 5 — Payment with Stripe
 - [ ] Phase 6 — Full test suite
 - [ ] Phase 7 — CI/CD
