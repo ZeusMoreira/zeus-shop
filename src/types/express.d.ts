@@ -1,9 +1,17 @@
-import { User } from '../../generated/prisma/client';
+import { Role } from '@prisma/client';
 
 declare global {
   namespace Express {
     interface Request {
-      user?: User;
+      user?: {
+        id: string;
+        name: string;
+        email: string;
+        role: Role;
+        isActive: boolean;
+        createdAt: Date;
+        updatedAt: Date;
+      };
     }
   }
 }
