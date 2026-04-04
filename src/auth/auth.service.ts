@@ -30,7 +30,7 @@ export class AuthService {
       password: hashedPassword,
     });
 
-    return { id: user.id, name: user.name, email: user.email };
+    return { id: user.id, name: user.name, email: user.email, role: user.role };
   }
 
   async login(email: string, password: string) {
@@ -49,7 +49,12 @@ export class AuthService {
     const tokens = await this.generateTokens(user.id, user.email);
     return {
       ...tokens,
-      user: { id: user.id, name: user.name, email: user.email },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
     };
   }
 
