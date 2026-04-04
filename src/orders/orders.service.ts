@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateOrderDto, OrderItemDto } from './dto/create-order.dto';
+import { CartService, CartItem } from '../cart/cart.service';
 import {
   OrderDetailResult,
   OrderItemInput,
@@ -36,26 +36,41 @@ const ORDER_DETAIL_SELECT = {
 
 @Injectable()
 export class OrdersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cartService: CartService,
+  ) {}
 
-  async create(buyerId: string, dto: CreateOrderDto): Promise<OrderResult> {
-    return this.prisma.$transaction(async (tx): Promise<OrderResult> => {
-      const productMap = await this.fetchAndValidateProducts(tx, dto.items);
-      const { total, orderItems } = await this.processItems(
-        tx,
-        dto.items,
-        productMap,
-      );
+  async create(buyerId: string): Promise<OrderResult> {
+    const cartItems = await this.cartService.getCart(buyerId);
 
-      return tx.order.create({
-        data: {
-          buyerId,
-          total,
-          items: { create: orderItems },
-        },
-        select: ORDER_SELECT,
-      });
-    });
+    if (cartItems.length === 0) {
+      throw new BadRequestException('Cart is empty');
+    }
+
+    const order = await this.prisma.$transaction(
+      async (tx): Promise<OrderResult> => {
+        const productMap = await this.fetchAndValidateProducts(tx, cartItems);
+        const { total, orderItems } = await this.processItems(
+          tx,
+          cartItems,
+          productMap,
+        );
+
+        return tx.order.create({
+          data: {
+            buyerId,
+            total,
+            items: { create: orderItems },
+          },
+          select: ORDER_SELECT,
+        });
+      },
+    );
+
+    await this.cartService.clearCart(buyerId);
+
+    return order;
   }
 
   async findMyOrders(buyerId: string): Promise<OrderResult[]> {
@@ -81,7 +96,7 @@ export class OrdersService {
 
   private async fetchAndValidateProducts(
     tx: Prisma.TransactionClient,
-    items: OrderItemDto[],
+    items: CartItem[],
   ): Promise<Map<string, Prisma.ProductGetPayload<object>>> {
     const productIds = items.map((i) => i.productId);
 
@@ -98,7 +113,7 @@ export class OrdersService {
 
   private async processItems(
     tx: Prisma.TransactionClient,
-    items: OrderItemDto[],
+    items: CartItem[],
     productMap: Map<string, Prisma.ProductGetPayload<object>>,
   ): Promise<{ total: Prisma.Decimal; orderItems: OrderItemInput[] }> {
     let total = new Prisma.Decimal(0);
